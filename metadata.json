@@ -1,0 +1,5 @@
+{
+  "name": "Calendar",
+  "description": "An intelligent calendar application that uses AI to parse natural language and schedule events. It provides a clean, modern interface for managing your schedule and sends timely notifications for upcoming events.",
+  "requestFramePermissions": []
+}
