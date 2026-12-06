@@ -1,24 +1,74 @@
 # Calendar Notify
 
-A local-first personal calendar with month, week, day, and agenda views. Events, theme preferences, and delivered reminder history are stored in the current browser. Export an iCalendar file to back up or move calendar events.
+A calm, local-first calendar for planning your days. Create and organize events, switch between calendar views, set reminders, and move your schedule with iCalendar (`.ics`) files.
 
-## Development
+![Calendar Notify month view](docs/images/calendar-month.png)
 
-Install dependencies with `npm ci` and run `npm run dev`. Open the local URL shown by Vite. Node.js 22 is recommended.
+## What you can do
 
-Manual scheduling, search, and calendar import/export work without a provider key. To enable description filling, set `GEMINI_API_KEY` in `.env.local` or in the server environment. You can optionally set `GEMINI_MODEL`. The browser sends the description only when you use **Fill**. The same-origin endpoint sends it to the configured service.
+- **Plan your way:** switch between month, week, day, and agenda views.
+- **Manage events:** create, edit, and delete events, with an undo option after deletion.
+- **Stay organized:** search event titles and descriptions, or filter by Work, Personal, Urgent, and General categories.
+- **Schedule repeats:** set daily, weekly, monthly, or yearly recurrence, with an interval and an end date or occurrence count.
+- **Get reminders:** see in-app reminders before events while the calendar page is open.
+- **Import and export:** bring in supported `.ics` calendars or export a backup to move events between browsers and devices.
+- **Choose your theme:** switch between light and dark appearance.
+- **Optionally fill event details:** use a configured Gemini API key to fill fields from a natural-language description.
+
+### Event editor
+
+![Calendar Notify new event form](docs/images/event-editor.png)
+
+## Get started
+
+**Requirements:** Node.js 22 is recommended.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The app starts with a few example events; events you add are saved in your browser.
+
+## Configure description filling (optional)
+
+Manual event entry, search, and calendar import/export work without an API key. To enable **Fill from description**, create a `.env.local` file in the project root:
+
+```dotenv
+GEMINI_API_KEY=your_api_key
+# Optional; uses the service default when omitted
+GEMINI_MODEL=your_model
+```
+
+The browser sends the description to the app's same-origin `/api/parse-event` endpoint only when you choose **Fill**. Keep the key on the server: do not put it in a frontend variable or commit it to source control.
 
 ## Production
 
-Run `npm run build` followed by `npm start`. The Node server serves the build and the description endpoint on the same origin. It reads `PORT` (default 3000) and `HOST` (default `0.0.0.0`). Use HTTPS when hosting outside localhost. Static hosting supports calendar features with the exception of description filling, which needs the Node endpoint.
+Build the app and start its Node server:
 
-The description endpoint has an instance-wide quota and concurrency cap. Configure access controls at your hosting layer before exposing a paid key for a private deployment. Rotate a key previously distributed in a public frontend bundle.
+```bash
+npm run build
+npm start
+```
 
-## Calendar behavior
+The server serves the built app and the description-filling endpoint on the same origin. It listens on `0.0.0.0:3000` by default; configure `PORT` and `HOST` as needed. Static hosting supports the calendar features, but description filling requires the Node endpoint.
 
-- Reminders appear in the app before the event starts when the page is active. No background push delivery is configured.
-- Repeating events support daily, weekly, monthly, or yearly schedules, with optional intervals and end dates or occurrence counts. Editing a repeated event edits the series.
-- Import supports all-day events, local times, one-off UTC times, and simple repeat rules. Files using named time zones, recurrence exceptions, or advanced recurrence rules may contain unsupported entries. The import result reports skipped entries.
-- Events are stored on the current browser origin. To move them between browsers or devices, use **Export .ics** and **Import .ics**.
+Use HTTPS when hosting beyond localhost. The description endpoint has instance-wide quota and concurrency limits; configure access controls at your hosting layer before exposing a deployment that uses a paid API key.
 
-Use `npm run typecheck` and `npm run build` to verify the source.
+## Data and limitations
+
+- Events, theme preferences, and delivered-reminder history are stored in the browser's local storage for the current origin. There is no account or cross-device sync; export an `.ics` file to back up or move events.
+- Reminders appear while the page is active. Background or push notifications are not configured.
+- Editing a repeating event edits the whole series.
+- Import supports all-day events, local times, one-off UTC times, and simple repeat rules. Files with named time zones, recurrence exceptions, or advanced recurrence rules may include entries that are skipped; the import result reports skipped entries.
+
+## Development checks
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Tech stack
+
+React 19 · TypeScript · Vite · date-fns
